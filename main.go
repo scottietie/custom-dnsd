@@ -1,8 +1,8 @@
 package main
 
 import (
+	"flag"
 	"log"
-//	"net"
 	"strings"
 
 	"github.com/miekg/dns"
@@ -50,13 +50,15 @@ func handleDNSRequest(w dns.ResponseWriter, r *dns.Msg) {
 }
 
 func main() {
+	port := flag.String("port", "53", "port to bind the DNS server to")
+	flag.Parse()
+
 	dns.HandleFunc(".", handleDNSRequest)
 
-	server := &dns.Server{Addr: ":53", Net: "udp"}
+	server := &dns.Server{Addr: ":" + *port, Net: "udp"}
 	log.Printf("Go DNS Gateway starting on %s...", server.Addr)
 	
 	if err := server.ListenAndServe(); err != nil {
 		log.Fatalf("Failed to start server: %s", err.Error())
 	}
 }
-
